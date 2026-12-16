@@ -1,0 +1,95 @@
+{
+  "project": "Parser_MATLAB_Zide",
+  "about": "What a deployed Parser_SCAD needs. Zygote's Deploy reads this file: every entry with kind required is copied and cannot be unticked; every entry with kind optional is offered, unticked. Paths are from the project folder (the one that holds app). type: folder, file, or runtime (not copied: checked on the computer). imports (optional): the module names the program imports from outside its own app folder and outside the Python standard library.",
+  "dependencies": [
+    {
+      "name": "Parser program",
+      "type": "folder",
+      "path": "app",
+      "kind": "required",
+      "why": "parse_MATLAB.py and the modules it imports (FlowFile, Language, MatScan, MatTree, MatNormal, MatToFlow, FlowToMat, RoundTrip, Combine, Stamp, Needs, Install, InstallPanel, EnvPanel, ProjectEnv, ExtensionPanel, Console, OpenFile, Progress, WindowPlace)"
+    },
+    {
+      "name": "Language",
+      "type": "file",
+      "path": "app_tree/language/MATLAB/language.json",
+      "kind": "required",
+      "why": "the one place the parser names its language: project name, VFlow key, file extension, entry program (Language.py reads it)"
+    },
+    {
+      "name": "Requirements",
+      "type": "file",
+      "path": "app_tree/requirements.txt",
+      "kind": "required",
+      "why": "the packages the project's own environment (folder app_tree/env) is built from"
+    },
+    {
+      "name": "Version",
+      "type": "file",
+      "path": ".zygote/VERSION.txt",
+      "kind": "required",
+      "why": "the release number"
+    },
+    {
+      "name": "Needs list",
+      "type": "file",
+      "path": "app_tree/dependencies.json",
+      "kind": "required",
+      "why": "this file: the parser reads it to know what is missing (Needs.py), and asks to install it (Install.py; InstallPanel.py is the window when there is no console)"
+    },
+    {
+      "name": "tree-sitter",
+      "type": "runtime",
+      "path": "pip package tree-sitter==0.27.0",
+      "python": "3.11",
+      "kind": "required",
+      "why": "the tree-sitter engine: reads the MATLAB text as a tree, in the parser's own process (a library call, no program is started); MIT licence; it ships as a compiled wheel for Windows, Linux and macOS; without it the parser says so and stops",
+      "imports": [
+        "tree_sitter"
+      ]
+    },
+    {
+      "name": "tree-sitter-matlab",
+      "type": "runtime",
+      "path": "pip package tree-sitter-matlab==1.3.4",
+      "python": "3.11",
+      "kind": "required",
+      "why": "the MATLAB grammar for tree-sitter (reads comments, strings, functions, classes, loops, if, switch, try); MIT licence; checked on Python 3.11, 3.12 and 3.13; without it the parser says so and stops",
+      "imports": [
+        "tree_sitter_matlab"
+      ]
+    },
+    {
+      "name": "Sample files",
+      "type": "folder",
+      "path": "test_files",
+      "kind": "optional",
+      "why": "MATLAB files to try the parser on"
+    },
+    {
+      "name": "Tests",
+      "type": "folder",
+      "path": "app_tree/tests",
+      "kind": "optional",
+      "why": "the test suite (RUN_TESTS)"
+    },
+    {
+      "name": "Notes",
+      "type": "folder",
+      "path": "app_tree/notes",
+      "kind": "optional",
+      "why": "release notes, doctrine and the open pins"
+    },
+    {
+      "name": "Project guides",
+      "type": "file",
+      "path": "START_HERE.md",
+      "kind": "optional",
+      "why": "the hand-over file for a developer"
+    }
+  ],
+  "never_copied": [
+    ".zygote/user",
+    "any file.m.roundtrip.txt left by a run that was not perfect"
+  ]
+}

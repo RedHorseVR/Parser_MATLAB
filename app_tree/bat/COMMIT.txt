@@ -1,0 +1,5 @@
+- Parser_MATLAB_Zide first parser build: the stem cell harness plus the MATLAB part (tree-sitter-matlab reader, normalizer, row walk, exporter, round trip check); real DotStereo.m parses with a PERFECT round trip.
+- Events: import, clear, tic, toc, hold; output: disp, fprintf, display; a call of a function the file declares is a process. One table in MatToFlow.py, to be adjusted (pin).
+- Environment in the app tree: app_tree/env built from app_tree/requirements.txt (beside it), Copy button in the build window, fast install tests.
+- Project run settings point at app/parse_MATLAB.py; RUN.bat and RUN_TESTS.bat added; .gitignore keeps app_tree/env out of commits.
+- 238 tests (9 need a screen). Legacy Perl parser stays in EXISTING_CODE.zip as reference only.

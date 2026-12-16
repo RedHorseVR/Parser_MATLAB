@@ -1,0 +1,6 @@
+{
+  "name": "Parser_MATLAB_Zide",
+  "key": "MATLAB.key",
+  "extensions": [".m"],
+  "entry": "app/parse_MATLAB.py"
+}

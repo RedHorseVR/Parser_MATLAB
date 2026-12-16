@@ -1,0 +1,43 @@
+{
+  "theme": "dark",
+  "outer_color": "#6f6420",
+  "name": "Parser_MATLAB_Zide",
+  "license": {
+    "developer": "Luis R. Lopez",
+    "developer_copyright": true,
+    "organization": "RedHorseVR",
+    "organization_copyright": true,
+    "year": "2026",
+    "type": "",
+    "file": "LICENSE"
+  },
+  "language": "PYTHON",
+  "run": {
+    "runtime": {
+      "runner": "python",
+      "entry": "app/parse_MATLAB.py",
+      "args": "test_files/DotStereo.m"
+    },
+    "debug": {
+      "runner": "",
+      "entry": "app/parse_MATLAB.py",
+      "args": "test_files/DotStereo.m"
+    }
+  },
+  "deploy": {
+    "window": true,
+    "include": [
+      "app",
+      ".zygote/VERSION.txt",
+      "app_tree/dependencies.json",
+      "app_tree/requirements.txt",
+      "app_tree/language"
+    ],
+    "exclude": [
+      "test_files",
+      "env"
+    ],
+    "target": "folder",
+    "run_setup": false
+  }
+}

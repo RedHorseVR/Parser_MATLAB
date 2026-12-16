@@ -1,0 +1,270 @@
+;%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+;%                                                                            %
+;%  FILENAME      : DotStereo.m.vfc                                           %
+;%  LANGUAGE      : MATLAB                                                    %
+;%  DESCRIPTION   :                                                           %
+;%  CREATED ON    : 01:35:15 AM - 12:Dec:2026                                 %
+;%  CREATED BY    :                                                           %
+;%  ORGANIZATION  :                                                           %
+;%  COPYRIGHT     :                                                           %
+;%  LICENSE       :                                                           %
+;%  VERSION       :                                                           %
+;%  LAST SAVED    : 01:35:15 AM - 12:Dec:2026                                 %
+;%                                                                            %
+;%  ------------------------------------------------------------------------  %
+;%  BUILT WITH    : VFlow 2.0.314; Zygote IDE Z 2.19.126.86                   %
+;%                                                                            %
+;%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+event(clear;);//
+;@begininline
+generic();// set load('stereoParams.mat');
+generic();// set  SETUP PARAMETERS
+generic();// set  addpath(genpath('E:\Users\luis\OneDrive\projects\stereocam\mex')
+generic();// set  addpath(genpath('E:\Users\luis\OneDrive\projects\stereocam\Stereo3D\MeshFunctions')
+generic(density = 4;);// set
+generic(delay = 2;);// set /
+generic(mask_thresh = .6;);// set /
+generic(use_dark = true;);// set
+generic(expo = -11;);// set
+generic(fname = [ 'dots.png' ] ;);// set
+generic([L, R] = stereoImread(  fname ););// set  stereo(0).acquire();
+generic(s  = size( L););// set
+generic(RimageShift = [ 0, 6 ] ;);// set
+generic(R  = imtranslate( R,  RimageShift   ););// set
+generic(E = zeros( s(1), s(2) ););// set
+generic(L1 = zeros( s(1), 1 ););// set
+generic(R1 = zeros( s(1), 1 ););// set
+generic(d = zeros( s(1) ););// set
+generic(x = zeros( s(1) ););// set
+generic(v = 1;);// set
+generic(MAXDEPTH = 200;);// set
+generic(DEPTHSCALE = 20;);// set
+generic(steps = 1;);// set steps= 10;
+generic(d = zeros( s(1) ););// set
+generic(x = zeros( s(1) ););// set
+generic();// set  MAIN
+generic([ UPhaseL, WPhaseL, UPhaseR, WPhaseR  ] = getPhaseMap( ) ;);// set
+;@endinline
+output(fprintf( fname ););//
+;@begininline
+generic(thresh = .5;);// set thresh = .1;
+generic(bwL = im2bw( L , thresh ););// set
+generic(bwR = im2bw( R , thresh ););// set
+generic(figure(1););// set
+generic(imshow( [ bwL bwR ] ););// set
+generic(drawnow;);// set
+;@endinline
+event(tic);//
+;@begininline
+generic([ Xl, Yl, Pl, szl ] = getXYP ( bwL , WPhaseL ););// set [ Xl, Yl, Pl, szl ] = getXYP ( bwL , UPhaseL );
+generic([ Xr, Yr, Pr, szr ] = getXYP ( bwR , WPhaseR ););// set [ Xr, Yr, Pr, szr ] = getXYP ( bwR , UPhaseR );
+generic();// set Pr = Pr - mod( Pr , pi/2 );
+generic();// set Pl = Pl - mod( Pl, pi/2);
+generic();// set Pl = Pl - mod( Pl, pi/2);
+generic(cla;);// set  clear axis
+generic(P1 = [ Yl , Pl ];);// set
+generic(P2 = [ Yr , Pr ];);// set
+generic(C  = PointCorr( P1 , P2 ););// set
+generic(figure( 2 ););// set
+generic(cla;);// set
+;@endinline
+event(hold on;);//
+loop(for i=1:length(C));//
+;@begininline
+generic(X1 = (Xl(C( i,1))) ;);// set
+generic(Y1 = (Yl(C( i,1))) ;);// set
+generic(P1 = (Pl(C( i,1))) ;);// set
+generic(X2 = (Xr(C( i,2))) ;);// set
+generic(Y2 = (Yr(C( i,2))) ;);// set
+generic(P2 = (Pr(C( i,2))) ;);// set
+generic(XX = [ X1 X2 ];);// set
+generic(YY = [ Y1 Y2 ];);// set
+generic(PP = [ P1 P2 ];);// set
+generic(line(XX,YY, PP) ;);// set scatter( Yr, Pr, 'r' )
+generic([ z, x ] = Get2DCoord( X1 ,  X2,  s  ););// set   computes depth at x given the Left and Right eye corresponing values and s = size( image )
+generic(y = Y1;);// set   computes depth at x given the Left and Right eye corresponing values and s = size( image )
+generic(V( i , : ) = [ x, y, z ];);// set
+;@endinline
+lend(end);//
+;@begininline
+generic(pc = pointCloud( V ););// set
+generic(pcwrite( pc, 'PC.ply' ););// set
+generic();// set scatter( Yl, Pl, 'b' )
+generic(scatter3( Xr,Yr,Pr, 'r' ) ;);// set
+generic(scatter3( Xl,Yl,Pl, 'b' ) ;);// set
+;@endinline
+event(hold off;);//
+;@begininline
+generic(figure(9););// set
+generic(pcshow( pc, 'markersize', 50 ););// set
+;@endinline
+event(toc);//
+;@begininline
+generic(Rl = 5*ones( szl( 1 ), 1  ););// set
+generic(Rr = 5*ones( szr( 1 ), 1  ););// set
+generic(figure(1););// set
+generic(imshow( [ L R ] ););// set
+;@endinline
+event(hold on;);//
+;@begininline
+generic(viscircles( [ Xl  ,  Yl  ], Rl  ,'Color', 'b' ););// set
+generic(viscircles( [ Xr + s(2) ,  Yr  ], Rr ,'Color', 'r' ););// set
+;@endinline
+event(hold off;);//
+;@begininline
+generic();// set figure(2); plot( d ); drawnow;
+generic();// set V = V - min(V) ;
+generic();// set //pc = pointCloud( V );//
+generic();// set pcwrite( pc, 'PC.ply' );
+;@endinline
+input(function [ d, x ] = Get2DCoord( XL,  XR, s ));//   computes depth at x given the Left and Right eye corresponing values and s = size( image )
+;@begininline
+generic(epsilon = .0000001;);// set
+generic(MAXD = 1500;);// set
+generic(NOMINALD = 0 ;);// set
+generic(ZSCALE = 9;);// set
+generic(T = 50;);// set  interocular
+generic(view_angle = pi/3 ;);// set
+generic(F = (view_angle / 2) / (s(2)/2) ;);// set   est inverse focal from est view angle
+generic(cx = s(2)/2;);// set
+generic(ThetaL = pi/2 - atan( (XL-cx) * F ););// set
+generic(ThetaR = pi/2 - atan( (cx-XR) * F ););// set
+generic(d = T * sin(ThetaR) * sin( ThetaL ) / ( sin( ThetaL + ThetaR ) + epsilon ););// set
+generic(d = d*ZSCALE);// set h = - d * sin( ThetaL ) / ( cos( ThetaR + ThetaL ) +epsilon );
+;@endinline
+branch(if     abs(d) > MAXD);//
+path();//
+set(d = NOMINALD;);//
+bend(end);//
+;@begininline
+generic();// set d = SCALEDEPTH*d;
+generic(x = double( XL ) + 1;);// set x =  h;
+;@endinline
+end(end);//
+input(function [ CorrArray ] = PointCorr( P1 , P2 ));// input 2 lists of points and output a corrArray of indcies of matched points
+;@begininline
+generic(XTOL= 4 ;);// set XTOL= 2;
+generic(YTOL= 0.05 ;);// set YTOL= 0.2 ;
+generic();// set maxD2 = XTOL*XTOL + YTOL*YTOL;
+generic(N1 = length( P1 ););// set
+generic(N2 = length( P2 ););// set
+generic(E = zeros( N1 ,  N2 ););// set
+generic();// set X0 = min(  [ min( P1(:,1)) , min( P2(:,1)) ]  );
+generic();// set X1 = max(  [ max( P1(:,1)) , max( P2(:,1)) ]  );
+generic();// set Y0 = min(  [ min( P1(:,2)) , min( P2(:,2)) ]  );
+generic();// set Y1 = max(  [ max( P1(:,2)) , max( P2(:,2)) ]  );
+generic();// set ystep = YTOL* (Y1 - Y0)/100;
+generic(inx = 1;);// set
+;@endinline
+loop(for n1 = 1:N1);// for x = X0:X1
+;@begininline
+generic(x1 = P1(n1,1););// set
+generic(y1 = P1(n1,2););// set
+;@endinline
+loop(for  n2 = 1:N2);// for  y = Y0:Y1
+;@begininline
+generic(x2 = P2(n2,1););// set
+generic(y2 = P2(n2,2););// set
+;@endinline
+branch(if  abs(x2-x1) <= XTOL  && abs(y2-y1) <= YTOL);//
+path();//
+;@begininline
+generic(E( n1, n2 ) = 1 / (y1-y2)^2 ;);// set E( n1, n2 ) = 1 / ((x1-x2)^2 + (y1-y2)^2 + 0.001);
+generic(inx= inx+1;);// set
+;@endinline
+bend(end);//
+lend(end);//
+lend(end);//
+set(k = 1;);//
+loop(for i=1:N1);//
+branch(if   nnz( E(i,:)  ) > 0);//
+path();//
+;@begininline
+generic([t, j] = max( E(i,:) ));// set  ////
+generic(CorrArray( k, : ) = [ i, j ];);// set CorrArray( inx, : ) = [ n1, n2 , x1, x2 ];
+generic(k = k + 1;);// set
+;@endinline
+bend(end);//
+lend(end);//
+end(end);//
+input(function [ UL, WL, UR, WR ] = getPhaseMap( ));//
+;@begininline
+generic([ L1, R1 ] = stereoImread( 'F1.png'););// set / //
+generic([ L2, R2 ] = stereoImread( 'F2.png'););// set / //
+generic([ L3, R3 ] = stereoImread('F3.png'););// set / //
+generic(dL1 = double(L1););// set / //
+generic(dL2 = double(L2););// set / //
+generic(dL3 = double(L3););// set / //
+generic(dR1 = double(R1););// set ////
+generic(dR2 = double(R2););// set / //
+generic(dR3 = double(R3););// set /// //
+generic(WL = atan(sqrt(3) * (dL1 - dL3)./(2*dL2-dL1-dL3) ););// set WL = 2*atan(sqrt(3) * (dL1 - dL3)./(2*dL2-dL1-dL3) );
+generic(WL(isnan(WL)) = 0;);// set / //
+generic(UL = unwrap( 'WL' ););// set / //
+generic(WR = atan(sqrt(3) * (dR1 - dR3)./(2*dR2-dR1-dR3) ););// set WR = 2* atan(sqrt(3) * (dR1 - dR3)./(2*dR2-dR1-dR3) );
+generic(WR(isnan(WR)) = 0;);// set /// //
+generic(UR = unwrap( 'WR' ););// set /// //
+;@endinline
+end(end);//
+input(function [ X, Y, P, sz ] = getXYP ( BW , Phase ));// computes the image coordinates for a bw dot image and the phases at each point
+;@begininline
+generic(stats = regionprops( 'table', BW, 'Centroid' ););// set stats = regionprops('table', BW, 'Centroid', 'MajorAxisLength','MinorAxisLength')
+generic();// set [ y, x ]= find (bwL);
+generic(sz = size(stats));// set
+generic(centers = stats.Centroid ;);// set
+;@endinline
+loop(for i=1:length(centers));//
+;@begininline
+generic(ix = round( centers(i,2)) ;);// set
+generic(iy = round( centers(i,1)) ;);// set
+generic(fx = centers(i,2) - ix ;);// set
+generic(fy = centers(i,1) - iy ;);// set
+generic(J(i) = Phase( ix , iy ););// set
+;@endinline
+lend(end);//
+;@begininline
+generic(P = 'J';);// set
+generic(X = centers( :, 1 ););// set
+generic(Y = centers( :, 2 ););// set
+;@endinline
+end(end);//
+input(function [L,R] = stereoImread( file ));// // //
+;@begininline
+generic();// set  //STEREOIMREAD Summary of this function goes here //
+generic();// set  //   Detailed explanation goes here //
+generic(simg = imread( file ););// set / //
+generic(s = size( simg ););// set / //
+generic(R = simg(:,1+s(2)/2:s(2)););// set / //
+generic(L = simg(:,1:s(2)/2););// set / //
+;@endinline
+end(end);// //// //
+;@begininline
+generic();// set   Export  Date: 02:13:10 PM - 04:Apr:2019.
+generic();// set   Export  Date: 02:20:33 PM - 04:Apr:2019.
+;@endinline
+;INSECTA EMBEDDED SESSION INFORMATION
+; 255 16777215 65280 16777088 16711680 32896 8421504 0 255 255 16777215 4227327 2097168
+;    %   %{   %}
+; notepad.exe
+;INSECTA EMBEDDED ALTSESSION INFORMATION
+; 780 33 1684 1643 1 104 688 4294965044 MATLAB.key 0 1 421 0 0 0 0 0
+;INSECTA EMBEDDED VIEW INFORMATION
+; comments 1
+; codetab Properties
+; codeorder Properties|Code tree|Flow code|Objects|Problems|Language keys
+; colour line #ff8040
+; colour highlight #808000
+; colour comment #808080
+; colour highlight_text #000000
+; colour errors #ff0000
+; colour text #ffffff
+; colour background #100020
+; colour program_counter #80ffff
+; colour simulation_error #00ff00
+; colour trace #ffffff
+; colour breakpoint #0000ff
+; objtype input
+; export _DotStereo.m
+; palette 0 119
+; paper toolbar 84 526 780 172
